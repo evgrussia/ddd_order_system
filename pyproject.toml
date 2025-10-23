@@ -1,0 +1,24 @@
+[project]
+name = "ddd-order-system"
+version = "0.1.0"
+description = "DDD Order Management System"
+authors = [
+    {name = "evgrussia", email = "evgrussia@gmail.com"},
+]
+dependencies = [
+    "pydantic>=2.0.0",
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.0.0",
+    "mypy>=1.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
