@@ -124,3 +124,34 @@ curl -X POST "http://localhost:8000/orders/{order_id}/items" \
   "product_id": "product-uuid-here",
   "quantity": 2
 }'
+
+# Регистрация пользователя
+curl -X POST "http://localhost:8000/api/v1/auth/register" \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "user@example.com",
+  "username": "john_doe",
+  "password": "securepassword123",
+  "first_name": "John",
+  "last_name": "Doe"
+}'
+
+# Логин и получение токена
+curl -X POST "http://localhost:8000/api/v1/auth/login" \
+-H "Content-Type: application/x-www-form-urlencoded" \
+-d "username=john_doe&password=securepassword123"
+
+# Создание заказа с токеном
+curl -X POST "http://localhost:8000/api/v1/orders/" \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer YOUR_JWT_TOKEN" \
+-d '{
+  "street": "123 Main St",
+  "city": "New York",
+  "postal_code": "10001",
+  "country": "USA"
+}'
+
+# Получение профиля
+curl -X GET "http://localhost:8000/api/v1/auth/me" \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"

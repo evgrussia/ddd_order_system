@@ -1,15 +1,19 @@
 from fastapi import APIRouter, HTTPException, Depends, status
 import uuid
-from typing import List
+from typing import List, Annotated
 from ....application.services.order_application_service import OrderApplicationService
 from ....domain.value_objects.address import Address
+from ....domain.entities.user import User
 from ..schemas.order_schemas import (
     OrderCreateRequest,
     OrderResponse,
     OrderStatusResponse,
     AddItemRequest
 )
-from ..dependencies import get_order_service
+from ..dependencies import (
+    get_order_service,
+    get_current_active_user
+)
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -17,10 +21,12 @@ router = APIRouter(prefix="/orders", tags=["orders"])
 @router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
 async def create_order(
         request: OrderCreateRequest,
+        current_user: Annotated[User, Depends(get_current_active_user)],
         order_service: OrderApplicationService = Depends(get_order_service)
 ):
-    """Создать новый заказ"""
+    """Создать новый заказ (требуется аутентификация)"""
     try:
+        # Используем ID текущего пользователя как customer_id
         address = Address(
             street=request.street,
             city=request.city,
@@ -28,7 +34,7 @@ async def create_order(
             country=request.country
         )
 
-        order_id = await order_service.create_order(request.customer_id, address)
+        order_id = await order_service.create_order(current_user.id, address)
         order = await order_service.get_order_details(order_id)
 
         return OrderResponse.model_validate(order)
@@ -94,4 +100,14 @@ async def get_customer_orders(
 ):
     """Получить все заказы клиента"""
     orders = await order_service.get_customer_orders(customer_id)
+    return [OrderResponse.model_validate(order) for order in orders]
+
+
+@router.get("/me", response_model=List[OrderResponse])
+async def get_my_orders(
+    current_user: Annotated[User, Depends(get_current_active_user)],
+    order_service: OrderApplicationService = Depends(get_order_service)
+):
+    """Получить заказы текущего пользователя"""
+    orders = await order_service.get_customer_orders(current_user.id)
     return [OrderResponse.model_validate(order) for order in orders]

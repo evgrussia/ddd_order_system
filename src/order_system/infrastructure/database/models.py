@@ -1,10 +1,29 @@
-from sqlalchemy import Column, String, Integer, Numeric, DateTime, ForeignKey, Text, Enum as SQLEnum
+from sqlalchemy import Boolean, Column, String, Integer, Numeric, DateTime, ForeignKey, Text, Enum as SQLEnum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship, declarative_base
 import uuid
 from datetime import datetime
 
 Base = declarative_base()
+
+
+class UserModel(Base):
+    """Модель SQLAlchemy для пользователей"""
+    __tablename__ = "users"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    username = Column(String(100), unique=True, nullable=False, index=True)
+    hashed_password = Column(String(255), nullable=False)
+    first_name = Column(String(100), nullable=False)
+    last_name = Column(String(100), nullable=False)
+    is_active = Column(Boolean, default=True)
+    is_superuser = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    last_login = Column(DateTime, nullable=True)
+
+    # Связи
+    orders = relationship("OrderModel", back_populates="user")
 
 
 class ProductModel(Base):

@@ -3,6 +3,27 @@ from typing import Optional, List
 import uuid
 from ...domain.aggregates.order import Order
 from ...domain.entities.product import Product
+from ...domain.entities.user import User
+
+
+class UserRepository(ABC):
+    """Интерфейс репозитория пользователей"""
+
+    @abstractmethod
+    async def get_by_id(self, user_id: uuid.UUID) -> Optional[User]:
+        pass
+
+    @abstractmethod
+    async def get_by_email(self, email: str) -> Optional[User]:
+        pass
+
+    @abstractmethod
+    async def get_by_username(self, username: str) -> Optional[User]:
+        pass
+
+    @abstractmethod
+    async def save(self, user: User) -> None:
+        pass
 
 
 class OrderRepository(ABC):
